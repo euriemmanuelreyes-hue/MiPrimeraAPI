@@ -1,11 +1,11 @@
-using MiPrimeraApi.modulos.Citas.Entidades;
+using MiPrimeraApi.modulos.Citas.Dtos;
 
 namespace MiPrimeraApi.modulos.Citas.Servicios;
 
 public interface IAppointmentService {
-  List<Appointment> FindAll();
-  void Create(Appointment appointment);
-  Appointment? FindOne(Guid uuid);
+  List<AppointmentResponseDto> FindAll();
+  AppointmentResponseDto? FindOne(Guid uuid);
+  AppointmentResponseDto? Create(CreateAppointmentDto dto);
+  AppointmentResponseDto? Patch(Guid uuid, PatchAppointmentDto dto);
   bool Delete(Guid uuid);
-  bool Patch(Guid uuid, string? patientName, string? doctorName, DateTime? startsAt, string? reason);
 }

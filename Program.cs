@@ -11,9 +11,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
   options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddCitasModule();
+builder.Services.AddPacientesModulo();
 
 var app = builder.Build();
 
 app.MapControllers();
+
 
 app.Run("http://localhost:2000");

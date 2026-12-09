@@ -7,19 +7,25 @@ namespace MiPrimeraApi.modulos.Pacientes.Servicios;
 public class PacienteServicio(PacienteRepositorio repositorio) {
   private readonly PacienteRepositorio _repositorio = repositorio;
 
-  public Paciente Crear(CrearPacienteDto dto) {
-    var paciente = new Paciente {
-      NombreCompleto = dto.NombreCompleto,
-      Cedula = dto.Cedula,
-      Telefono = dto.Telefono,
-      Correo = dto.Correo,
-      FechaNacimiento = dto.FechaNacimiento
-    };
-
-    return _repositorio.Crear(paciente);
+  public RespuestaPacienteDto Crear(CrearPacienteDto dto) {
+    return RespuestaPacienteDto.Desde(_repositorio.Crear(ADominio(dto)));
   }
 
-  public List<Paciente> Listar() {
-    return _repositorio.Listar();
+  public List<RespuestaPacienteDto> CrearVarios(List<CrearPacienteDto> dtos) {
+    var creados = _repositorio.CrearVarios(dtos.Select(ADominio).ToList());
+
+    return creados.Select(RespuestaPacienteDto.Desde).ToList();
   }
+
+  public List<RespuestaPacienteDto> Listar() {
+    return _repositorio.Listar().Select(RespuestaPacienteDto.Desde).ToList();
+  }
+
+  private static Paciente ADominio(CrearPacienteDto dto) => new() {
+    NombreCompleto = dto.NombreCompleto.Trim(),
+    Cedula = dto.Cedula.Trim(),
+    Telefono = dto.Telefono.Trim(),
+    Correo = dto.Correo.Trim(),
+    FechaNacimiento = dto.FechaNacimiento
+  };
 }

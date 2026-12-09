@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using MiPrimeraApi.Datos;
 using MiPrimeraApi.modulos.Pacientes.Entidades;
 
@@ -13,7 +14,18 @@ public class PacienteRepositorio(AppDbContext appDbContext) {
     return paciente;
   }
 
+  public List<Paciente> CrearVarios(List<Paciente> pacientes) {
+    _appDbContext.AddRange(pacientes);
+    _appDbContext.SaveChanges();
+
+    return pacientes;
+  }
+
   public List<Paciente> Listar() {
-    return _appDbContext.Pacientes.ToList();
+    return _appDbContext.Pacientes.AsNoTracking().ToList();
+  }
+
+  public List<Paciente> ObtenerPorUuids(List<Guid> uuids) {
+    return _appDbContext.Pacientes.Where(p => uuids.Contains(p.Uuid)).ToList();
   }
 }

@@ -1,7 +1,4 @@
-
- 
 using MiPrimeraApi.modulos.Citas.Dtos;
-using MiPrimeraApi.modulos.Citas.Entidades;
 using MiPrimeraApi.modulos.Citas.Servicios;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,12 +10,14 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
 {
     private readonly AppointmentService _appointmentService = appointmentService;
 
+    // GET /api/citas -> 200
     [HttpGet]
     public IActionResult FindAll()
     {
         return Ok(_appointmentService.FindAll());
     }
 
+    // GET /api/citas/{uuid} -> 200, 404
     [HttpGet("{uuid}")]
     public IActionResult FindOne(Guid uuid)
     {
@@ -32,22 +31,17 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
         return Ok(appointment);
     }
 
+
+    // POST /api/citas -> 201, 400
     [HttpPost]
     public IActionResult Create(CreateAppointmentDto appointmentDto)
     {
-        var appointment = new Appointment
-        {
-            Uuid = Guid.NewGuid(),
-            PatientName = appointmentDto.PatientName,
-            DoctorName = appointmentDto.DoctorName,
-            StartsAt = DateTime.SpecifyKind(
-                appointmentDto.StartsAt,
-                DateTimeKind.Utc
-            ),
-            Reason = appointmentDto.Reason
-        };
+        var appointment = _appointmentService.Create(appointmentDto);
 
-        _appointmentService.Create(appointment);
+        if (appointment is null)
+        {
+            return BadRequest(new { Message = "Uno o más pacientes no existen." });
+        }
 
         return CreatedAtAction(
             nameof(FindOne),
@@ -56,24 +50,11 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
         );
     }
 
-    [HttpDelete("{uuid}")]
-    public IActionResult Delete(Guid uuid)
-    {
-        var deleted = _appointmentService.Delete(uuid);
-
-        if (!deleted)
-        {
-            return NotFound(new { Message = "La cita no se pudo eliminar." });
-        }
-
-        return Ok();
-    }
-
+    // PATCH /api/citas/{uuid} -> 200, 400, 404
     [HttpPatch("{uuid}")]
     public IActionResult Patch(Guid uuid, PatchAppointmentDto patchDto)
     {
-        if (patchDto.PatientName is null &&
-            patchDto.DoctorName is null &&
+        if (patchDto.DoctorName is null &&
             patchDto.StartsAt is null &&
             patchDto.Reason is null)
         {
@@ -83,19 +64,26 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
             });
         }
 
-        var updated = _appointmentService.Patch(
-            uuid,
-            patchDto.PatientName,
-            patchDto.DoctorName,
-            patchDto.StartsAt.HasValue
-                ? DateTime.SpecifyKind(patchDto.StartsAt.Value, DateTimeKind.Utc)
-                : null,
-            patchDto.Reason
-        );
 
-        if (!updated)
+        var appointment = _appointmentService.Patch(uuid, patchDto);
+
+        if (appointment is null)
         {
             return NotFound(new { Message = "La cita no se pudo actualizar." });
+        }
+
+        return Ok(appointment);
+    }
+
+    // DELETE /api/citas/{uuid} -> 200, 404
+    [HttpDelete("{uuid}")]
+    public IActionResult Delete(Guid uuid)
+    {
+        var deleted = _appointmentService.Delete(uuid);
+
+        if (!deleted)
+        {
+            return NotFound(new { Message = "La cita no se pudo eliminar." });
         }
 
         return Ok();
