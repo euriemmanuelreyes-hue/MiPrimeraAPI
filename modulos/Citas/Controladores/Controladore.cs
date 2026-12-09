@@ -1,3 +1,4 @@
+
 using MiPrimeraApi.modulos.Citas.Dtos;
 using MiPrimeraApi.modulos.Citas.Servicios;
 using Microsoft.AspNetCore.Mvc;
@@ -31,17 +32,11 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
         return Ok(appointment);
     }
 
-
-    // POST /api/citas -> 201, 400
+    // POST /api/citas -> 201, 400, 404
     [HttpPost]
-    public IActionResult Create(CreateAppointmentDto appointmentDto)
+    public IActionResult Create([FromBody] CreateAppointmentDto appointmentDto)
     {
         var appointment = _appointmentService.Create(appointmentDto);
-
-        if (appointment is null)
-        {
-            return BadRequest(new { Message = "Uno o más pacientes no existen." });
-        }
 
         return CreatedAtAction(
             nameof(FindOne),
@@ -52,7 +47,7 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
 
     // PATCH /api/citas/{uuid} -> 200, 400, 404
     [HttpPatch("{uuid}")]
-    public IActionResult Patch(Guid uuid, PatchAppointmentDto patchDto)
+    public IActionResult Patch(Guid uuid, [FromBody] PatchAppointmentDto patchDto)
     {
         if (patchDto.DoctorName is null &&
             patchDto.StartsAt is null &&
@@ -63,7 +58,6 @@ public class AppointmentController(AppointmentService appointmentService) : Cont
                 Message = "Debes enviar al menos un campo para actualizar."
             });
         }
-
 
         var appointment = _appointmentService.Patch(uuid, patchDto);
 

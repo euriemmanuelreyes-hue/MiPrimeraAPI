@@ -22,10 +22,6 @@ public class PacientesController(PacienteServicio servicio) : ControllerBase {
   // batch: un lote de pacientes en una sola petición
   [HttpPost("batch")]
   public IActionResult CrearVarios(List<CrearPacienteDto> dtos) {
-    if (dtos.Count == 0) {
-      return BadRequest(new { Message = "Debe enviar por lo menos un paciente." });
-    }
-
     return StatusCode(StatusCodes.Status201Created, _servicio.CrearVarios(dtos));
   }
 }

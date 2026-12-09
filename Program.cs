@@ -1,4 +1,5 @@
 using MiPrimeraApi.Datos;
+using MiPrimeraApi.Excepciones;
 using MiPrimeraApi.modulos.Citas;
 using Microsoft.EntityFrameworkCore;
 using MiPrimeraApi.modulos.Pacientes;
@@ -15,7 +16,9 @@ builder.Services.AddPacientesModulo();
 
 var app = builder.Build();
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
 app.MapControllers();
+
 
 
 app.Run("http://localhost:2000");

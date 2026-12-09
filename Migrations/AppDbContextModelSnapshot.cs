@@ -34,9 +34,8 @@ namespace MiPrimeraApi.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("PatientName")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -46,9 +45,16 @@ namespace MiPrimeraApi.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("Uuid")
-                        .HasColumnType("uuid");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique();
 
                     b.ToTable("Appointments");
                 });
@@ -80,9 +86,33 @@ namespace MiPrimeraApi.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("Uuid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("Uuid")
+                        .IsUnique();
+
                     b.ToTable("Pacientes");
+                });
+
+            modelBuilder.Entity("MiPrimeraApi.modulos.Citas.Entidades.Appointment", b =>
+                {
+                    b.HasOne("MiPrimeraApi.modulos.Pacientes.Entidades.Paciente", "Paciente")
+                        .WithMany("Appointments")
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("MiPrimeraApi.modulos.Pacientes.Entidades.Paciente", b =>
+                {
+                    b.Navigation("Appointments");
                 });
 #pragma warning restore 612, 618
         }
